@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Zap } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import api from '../../api/client';
 import { SITE_NAME, RESELLER_URL } from '../../constants/brand';
@@ -14,6 +14,7 @@ const navLinks = [
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const navRef = useRef(null);
 
   const { data: settingsData } = useQuery({
@@ -48,40 +49,67 @@ export default function Navbar() {
     return () => ro.disconnect();
   }, [showAnnouncement, open]);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
     <div
       ref={navRef}
-      className="fixed top-0 left-0 right-0 z-50 w-full bg-blue-600 pt-[env(safe-area-inset-top,0px)]"
+      className={`fixed top-0 left-0 right-0 z-50 w-full border-b bg-white/85 pt-[env(safe-area-inset-top,0px)] backdrop-blur-xl transition-shadow ${
+        scrolled ? 'border-gray-200 shadow-sm' : 'border-transparent'
+      }`}
     >
-      <header className="bg-blue-600">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5">
-          <Link to="/" className="flex items-center transition-opacity duration-200 hover:opacity-90">
-            <span className="text-base font-bold tracking-tight text-white sm:text-lg">
+      {showAnnouncement && (
+        <p className="bg-blue-600 px-4 py-1.5 text-center text-xs font-medium text-white">
+          {safeAnnouncementLink ? (
+            <a href={safeAnnouncementLink} className="hover:underline" rel="noopener noreferrer">
+              {announcementText}
+            </a>
+          ) : (
+            announcementText
+          )}
+        </p>
+      )}
+
+      <header>
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+          <Link to="/" className="flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm">
+              <Zap className="h-4 w-4" />
+            </span>
+            <span className="text-sm font-bold tracking-tight text-gray-900 sm:text-base">
               {SITE_NAME}
             </span>
           </Link>
 
           <nav className="hidden items-center gap-1 lg:flex">
-            {navLinks.map(({ to, label }) => (
-              <NavLink
-                key={to}
-                to={to}
-                className={({ isActive }) =>
-                  `rounded-lg px-3 py-2 text-sm font-semibold transition-all duration-200 ${
-                    isActive
-                      ? 'bg-white text-blue-700 shadow-sm'
-                      : 'text-white hover:bg-white/15 hover:shadow-sm'
-                  }`
-                }
-              >
-                {label}
-              </NavLink>
-            ))}
+            <div className="flex items-center gap-0.5 rounded-full bg-gray-100 p-1">
+              {navLinks.map(({ to, label }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={to === '/'}
+                  className={({ isActive }) =>
+                    `rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-white text-gray-900 shadow-sm'
+                        : 'text-gray-600 hover:text-gray-900'
+                    }`
+                  }
+                >
+                  {label}
+                </NavLink>
+              ))}
+            </div>
             <a
               href={RESELLER_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="ml-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-blue-700 shadow-sm transition-all duration-200 hover:bg-blue-50 hover:shadow-md"
+              className="ml-3 rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
             >
               Become a Reseller
             </a>
@@ -89,38 +117,25 @@ export default function Navbar() {
 
           <button
             type="button"
-            className="rounded-lg p-2 text-white transition-all duration-200 hover:scale-105 hover:bg-white/15 lg:hidden"
+            className="rounded-lg p-2 text-gray-700 transition-colors hover:bg-gray-100 lg:hidden"
             onClick={() => setOpen(!open)}
             aria-label="Menu"
           >
-            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
 
-        {showAnnouncement && (
-          <p className="px-4 pb-3 text-center text-xs font-medium leading-snug text-white/95 sm:text-sm">
-            {safeAnnouncementLink ? (
-              <a href={safeAnnouncementLink} className="hover:underline" rel="noopener noreferrer">
-                {announcementText}
-              </a>
-            ) : (
-              announcementText
-            )}
-          </p>
-        )}
-
         {open && (
-          <div className="border-t border-white/15 px-4 py-4 lg:hidden">
+          <div className="border-t border-gray-100 px-4 pb-4 pt-2 lg:hidden">
             {navLinks.map(({ to, label }) => (
               <NavLink
                 key={to}
                 to={to}
+                end={to === '/'}
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
-                  `mb-1 block rounded-lg px-3 py-2.5 text-sm font-semibold transition-all duration-200 last:mb-0 ${
-                    isActive
-                      ? 'bg-white text-blue-700 shadow-sm'
-                      : 'text-white hover:bg-white/15'
+                  `block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                    isActive ? 'bg-blue-50 text-blue-700' : 'text-gray-700 hover:bg-gray-50'
                   }`
                 }
               >
@@ -132,7 +147,7 @@ export default function Navbar() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setOpen(false)}
-              className="mt-3 block rounded-lg bg-white px-3 py-2.5 text-center text-sm font-semibold text-blue-700 shadow-sm transition-all duration-200 hover:bg-blue-50"
+              className="mt-2 block rounded-lg bg-blue-600 px-3 py-2.5 text-center text-sm font-semibold text-white"
             >
               Become a Reseller
             </a>

@@ -45,32 +45,32 @@ export const DATA_PLANS = [
   },
 ];
 
+const cardClass =
+  'group flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md';
+
 function DataPlanCard({ plan, isAvailable, priority = false, outOfStockLabel = 'Unavailable' }) {
   if (plan.isWebDev) {
     return (
-      <Link to={plan.link} className="interactive-card group flex flex-col">
-        <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-orange-500 via-rose-500 to-fuchsia-600 transition-all duration-500 group-hover:from-orange-400 group-hover:via-rose-400 group-hover:to-fuchsia-500">
-          <div className="flex h-full flex-col items-center justify-center p-5 text-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 text-white ring-1 ring-white/30 shadow-lg transition-transform duration-300 group-hover:scale-110 sm:h-16 sm:w-16">
-              <Globe className="h-7 w-7 sm:h-8 sm:w-8" />
-            </span>
-            <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-white/95">Web Design</p>
-          </div>
+      <Link to={plan.link} className={cardClass}>
+        <div className="flex aspect-[4/3] items-center justify-center bg-gradient-to-br from-orange-500 via-rose-500 to-fuchsia-600">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-white ring-1 ring-white/30 transition-transform duration-200 group-hover:scale-110">
+            <Globe className="h-5 w-5" />
+          </span>
         </div>
-        <p className="border-t border-gray-100 px-3 py-3 text-center text-xs font-bold leading-snug text-gray-900 transition-colors duration-300 group-hover:bg-rose-50 group-hover:text-rose-700 sm:py-4 sm:text-sm">
-          {plan.name}
+        <p className="px-2 py-2 text-center text-xs font-semibold leading-snug text-gray-900 group-hover:text-rose-600">
+          Web Design
         </p>
       </Link>
     );
   }
 
   const imageBlock = (
-    <div className="relative aspect-square overflow-hidden bg-gray-100">
+    <div className="aspect-[4/3] overflow-hidden bg-gray-50">
       <img
         src={plan.image}
         alt={plan.name}
-        className={`h-full w-full transition-transform duration-500 ease-out group-hover:scale-105 ${
-          plan.id === 'waec' ? 'object-contain p-3 sm:p-5' : 'object-cover'
+        className={`h-full w-full transition-transform duration-300 ease-out group-hover:scale-105 ${
+          plan.id === 'waec' ? 'object-contain p-2' : 'object-cover'
         }`}
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : 'auto'}
@@ -79,26 +79,22 @@ function DataPlanCard({ plan, isAvailable, priority = false, outOfStockLabel = '
     </div>
   );
 
-  const label = (
-    <p className="border-t border-gray-100 py-3 text-center text-sm font-bold text-gray-900 transition-colors duration-300 group-hover:bg-emerald-50 group-hover:text-emerald-700 sm:py-4 sm:text-base">
-      {plan.name}
-    </p>
-  );
-
   if (!isAvailable) {
     return (
-      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 opacity-70">
+      <div className="flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-gray-50 opacity-60">
         {imageBlock}
-        <p className="border-t border-gray-100 py-3 text-center text-sm font-bold text-gray-500">{plan.name}</p>
-        <p className="pb-3 text-center text-xs font-bold text-red-600">{outOfStockLabel}</p>
+        <p className="px-2 pt-2 text-center text-xs font-semibold text-gray-500">{plan.name}</p>
+        <p className="pb-2 text-center text-[11px] font-semibold text-red-600">{outOfStockLabel}</p>
       </div>
     );
   }
 
   return (
-    <Link to={plan.link} className="interactive-card group">
+    <Link to={plan.link} className={cardClass}>
       {imageBlock}
-      {label}
+      <p className="px-2 py-2 text-center text-xs font-semibold text-gray-900 group-hover:text-blue-600 sm:text-sm">
+        {plan.name}
+      </p>
     </Link>
   );
 }
@@ -147,7 +143,7 @@ export default function DataPlanGrid({ plans = DATA_PLANS, title, subtitle, appe
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 lg:grid-cols-5">
         {visiblePlans.map((plan, index) => (
           <DataPlanCard
             key={plan.id}
