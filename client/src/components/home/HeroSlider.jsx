@@ -1,168 +1,181 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
-import api from '../../api/client';
-import { DEFAULT_SLIDER_SLIDES, getSlideImagePosition } from '../../constants/sliderSlides';
-import { SITE_NAME } from '../../constants/brand';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { WHATSAPP_GROUP_URL } from '../../constants/brand';
+
+const SLIDES = [
+  {
+    image: '/images/hero/hero-1.jpg',
+    position: 'center 30%',
+    tag: 'Instant delivery',
+    title: 'Data that keeps up with you',
+    text: 'MTN, Telecel and AirtelTigo bundles delivered in seconds.',
+    cta: { label: 'Buy data', to: '/services' },
+  },
+  {
+    image: '/images/hero/hero-2.png',
+    position: 'center 35%',
+    tag: 'Best prices',
+    title: 'Cheap bundles, big smiles',
+    text: 'Spend less and stay connected with the people you love.',
+    cta: { label: 'Buy MTN data', to: '/services/data/mtn' },
+  },
+  {
+    image: '/images/hero/hero-3.png',
+    position: 'center 30%',
+    tag: 'No account needed',
+    title: 'Pay and get it instantly',
+    text: 'Pick a bundle, pay with Mobile Money and you are done.',
+    cta: { label: 'Get started', to: '/services' },
+  },
+  {
+    image: '/images/hero/hero-4.png',
+    position: 'center 30%',
+    tag: 'Track every order',
+    title: 'Never run out of data',
+    text: 'Check the live status of your orders any time.',
+    cta: { label: 'Order history', to: '/order-history' },
+  },
+  {
+    image: '/images/hero/hero-5.png',
+    position: 'center 30%',
+    tag: 'Friendly support',
+    title: "We're here to help",
+    text: 'Join our WhatsApp channel for deals, alerts and support news.',
+    cta: { label: 'Join channel', href: WHATSAPP_GROUP_URL },
+  },
+];
+
+const INTERVAL_MS = 5000;
 
 export default function HeroSlider() {
-  const { data: apiSliders } = useQuery({
-    queryKey: ['sliders'],
-    queryFn: () => api.get('/public/sliders').then((r) => r.data.sliders),
-    staleTime: 5 * 60 * 1000,
-    placeholderData: DEFAULT_SLIDER_SLIDES,
-  });
-
-  const { data: siteSettings } = useQuery({
-    queryKey: ['settings'],
-    queryFn: () => api.get('/public/settings').then((r) => r.data.settings),
-    staleTime: 30_000,
-    placeholderData: {},
-  });
-
-  const checkersSalesEnabled = siteSettings?.checkersSalesEnabled === true;
-
-  const sliders = apiSliders?.length ? apiSliders : DEFAULT_SLIDER_SLIDES;
-
-  const [current, setCurrent] = useState(0);
+  const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const touchStart = useRef(null);
+  const touchStartX = useRef(null);
+  const count = SLIDES.length;
 
-  const next = useCallback(() => {
-    if (sliders.length) setCurrent((c) => (c + 1) % sliders.length);
-  }, [sliders.length]);
-
-  const prev = () => {
-    if (sliders.length) setCurrent((c) => (c - 1 + sliders.length) % sliders.length);
-  };
+  const go = useCallback((next) => setIndex((next + count) % count), [count]);
 
   useEffect(() => {
-    if (!sliders.length || paused) return;
-    const timer = setInterval(next, 5000);
-    return () => clearInterval(timer);
-  }, [sliders.length, paused, next]);
+    if (paused) return undefined;
+    const id = setTimeout(() => go(index + 1), INTERVAL_MS);
+    return () => clearTimeout(id);
+  }, [index, paused, go]);
 
-  const handleTouchStart = (e) => {
-    touchStart.current = e.touches[0].clientX;
+  const onTouchStart = (e) => {
+    touchStartX.current = e.touches[0].clientX;
   };
 
-  const handleTouchEnd = (e) => {
-    if (touchStart.current === null) return;
-    const diff = touchStart.current - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 50) {
-      if (diff > 0) next();
-      else prev();
-    }
-    touchStart.current = null;
+  const onTouchEnd = (e) => {
+    if (touchStartX.current == null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX.current;
+    if (Math.abs(dx) > 40) go(index + (dx < 0 ? 1 : -1));
+    touchStartX.current = null;
   };
-
-  if (!sliders.length) return null;
-
-  const slide = sliders[current];
-  const imagePosition = getSlideImagePosition(slide);
 
   return (
     <section
-      className="relative overflow-hidden border-b border-gray-200 bg-white"
+      className="group relative isolate overflow-hidden rounded-3xl bg-gray-900 shadow-xl shadow-blue-900/10"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-      aria-label="Featured promotions"
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+      aria-roledescription="carousel"
     >
-      <div className="relative mx-auto h-[min(68vh,640px)] min-h-[440px] max-w-7xl sm:min-h-[480px] md:min-h-[520px]">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={slide._id}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-            className="absolute inset-0"
-          >
-            <img
-              src={slide.imageUrl}
-              alt=""
-              aria-hidden="true"
-              className="hero-slide-image h-full w-full object-cover"
-              style={{ objectPosition: imagePosition }}
-              fetchPriority={current === 0 ? 'high' : 'auto'}
-              loading={current === 0 ? 'eager' : 'lazy'}
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-white via-white/90 to-white/10 md:via-white/75 md:to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-t from-white via-white/40 to-transparent md:hidden" />
-          </motion.div>
-        </AnimatePresence>
-
-        <div className="relative z-10 flex h-full items-end pb-16 sm:items-center sm:pb-0">
-          <div className="w-full px-4 sm:px-6 lg:px-8">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={`${slide._id}-content`}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.4, delay: 0.06 }}
-                className="hero-text-panel max-w-lg rounded-2xl border border-gray-200 bg-white/95 p-6 shadow-lg backdrop-blur-sm sm:max-w-xl sm:p-8"
-              >
-                <span className="section-label">{SITE_NAME}</span>
-                <h1 className="text-2xl font-bold leading-tight text-gray-900 sm:text-3xl md:text-4xl lg:text-5xl">
-                  {slide.title}
-                </h1>
-                <p className="mt-3 text-sm leading-relaxed text-gray-600 sm:mt-4 sm:text-base md:text-lg">
-                  {slide.description}
-                </p>
-                {String(slide.buttonUrl || '').includes('/services/checkers') &&
-                !checkersSalesEnabled ? (
-                  <p className="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800 sm:mt-6">
-                    Result checkers are out of stock
-                  </p>
-                ) : (
-                  <Link
-                    to={slide.buttonUrl || '/services'}
-                    className="btn-primary mt-5 w-full sm:mt-6 sm:w-auto"
-                  >
-                    {slide.buttonText || 'Get Started'}
-                  </Link>
-                )}
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={prev}
-          className="absolute left-3 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-gray-200 bg-white p-2.5 text-gray-700 shadow-md transition hover:bg-gray-50 sm:flex md:left-6"
-          aria-label="Previous slide"
-        >
-          <ChevronLeft className="h-5 w-5 md:h-6 md:w-6" />
-        </button>
-        <button
-          type="button"
-          onClick={next}
-          className="absolute right-3 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-gray-200 bg-white p-2.5 text-gray-700 shadow-md transition hover:bg-gray-50 sm:flex md:right-6"
-          aria-label="Next slide"
-        >
-          <ChevronRight className="h-5 w-5 md:h-6 md:w-6" />
-        </button>
-
-        <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 gap-2 sm:bottom-6">
-          {sliders.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => setCurrent(i)}
-              className={`h-2 rounded-full transition-all ${
-                i === current ? 'w-8 bg-blue-600' : 'w-2 bg-gray-300 hover:bg-gray-400'
+      <div className="relative h-[300px] sm:h-[360px] lg:h-[420px]">
+        {SLIDES.map((slide, i) => {
+          const active = i === index;
+          return (
+            <div
+              key={slide.image}
+              className={`absolute inset-0 transition-opacity duration-1000 ease-out ${
+                active ? 'opacity-100' : 'pointer-events-none opacity-0'
               }`}
-              aria-label={`Go to slide ${i + 1}`}
-              aria-current={i === current ? 'true' : undefined}
-            />
-          ))}
-        </div>
+              aria-hidden={!active}
+            >
+              <img
+                src={slide.image}
+                alt=""
+                className={`h-full w-full object-cover transition-transform duration-[6000ms] ease-out ${
+                  active ? 'scale-105' : 'scale-100'
+                }`}
+                style={{ objectPosition: slide.position }}
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchPriority={i === 0 ? 'high' : 'auto'}
+                decoding="async"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent sm:bg-gradient-to-r sm:from-black/75 sm:via-black/35 sm:to-transparent" />
+
+              <div className="absolute inset-x-0 bottom-0 p-5 pb-12 sm:inset-y-0 sm:flex sm:max-w-lg sm:flex-col sm:justify-center sm:p-10">
+                <div
+                  className={`transition-all delay-200 duration-700 ease-out ${
+                    active ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
+                  }`}
+                >
+                  <span className="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white ring-1 ring-white/25 backdrop-blur">
+                    {slide.tag}
+                  </span>
+                  <h2 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
+                    {slide.title}
+                  </h2>
+                  <p className="mt-2 max-w-md text-sm text-white/85 sm:text-base">{slide.text}</p>
+                  {slide.cta.href ? (
+                    <a
+                      href={slide.cta.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      tabIndex={active ? 0 : -1}
+                      className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-gray-900 shadow-lg transition-transform hover:scale-[1.03]"
+                    >
+                      {slide.cta.label}
+                      <ArrowRight className="h-4 w-4" />
+                    </a>
+                  ) : (
+                    <Link
+                      to={slide.cta.to}
+                      tabIndex={active ? 0 : -1}
+                      className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-gray-900 shadow-lg transition-transform hover:scale-[1.03]"
+                    >
+                      {slide.cta.label}
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <button
+        type="button"
+        onClick={() => go(index - 1)}
+        aria-label="Previous slide"
+        className="absolute left-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white opacity-0 ring-1 ring-white/25 backdrop-blur transition-all hover:bg-white/30 group-hover:opacity-100 sm:flex"
+      >
+        <ChevronLeft className="h-5 w-5" />
+      </button>
+      <button
+        type="button"
+        onClick={() => go(index + 1)}
+        aria-label="Next slide"
+        className="absolute right-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white opacity-0 ring-1 ring-white/25 backdrop-blur transition-all hover:bg-white/30 group-hover:opacity-100 sm:flex"
+      >
+        <ChevronRight className="h-5 w-5" />
+      </button>
+
+      <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1.5 sm:left-10 sm:translate-x-0">
+        {SLIDES.map((slide, i) => (
+          <button
+            key={slide.image}
+            type="button"
+            onClick={() => go(i)}
+            aria-label={`Go to slide ${i + 1}`}
+            className={`h-1.5 rounded-full transition-all duration-500 ${
+              i === index ? 'w-7 bg-white' : 'w-1.5 bg-white/50 hover:bg-white/80'
+            }`}
+          />
+        ))}
       </div>
     </section>
   );
