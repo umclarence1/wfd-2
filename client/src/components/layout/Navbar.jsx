@@ -59,7 +59,7 @@ export default function Navbar() {
   return (
     <div
       ref={navRef}
-      className="fixed top-0 left-0 right-0 z-50 w-full pt-[env(safe-area-inset-top,0px)]"
+      className="app-navbar fixed top-0 left-0 right-0 z-50 w-full pt-[env(safe-area-inset-top,0px)] transition-transform duration-200"
     >
       {showAnnouncement && (
         <p className="bg-gradient-to-r from-red-600 via-rose-600 to-red-600 px-4 py-1.5 text-center text-xs font-medium text-white">

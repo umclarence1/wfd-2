@@ -133,6 +133,9 @@
   html.keyboard-open .whatsapp-float {
     display: none;
   }
+  html.keyboard-open .app-navbar {
+    transform: translateY(-100%);
+  }
   .whatsapp-float-ring {
     animation: whatsapp-ring 1.8s ease-out infinite;
     border: 2px solid rgba(37, 211, 102, 0.75);
