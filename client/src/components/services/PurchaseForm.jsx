@@ -330,12 +330,12 @@ export default function PurchaseForm({
         : 'btn-primary w-full !py-3.5';
 
   const phoneField = (
-    <div>
+    <div data-phone-field className="scroll-mt-24">
       <label className="mb-1.5 block text-sm font-semibold text-gray-800">
         Beneficiary Phone Number <span className="text-red-600">*</span>
       </label>
       <input
-        className={fieldClass(errors.phone, brand.inputFocus)}
+        className={`${fieldClass(errors.phone, brand.inputFocus)} text-base`}
         value={phone}
         disabled={submitting}
         onChange={(e) => {
@@ -359,7 +359,7 @@ export default function PurchaseForm({
       <div
         ref={formRef}
         className="mx-auto max-w-md px-4 py-6 sm:py-8"
-        style={keyboardInset ? { paddingBottom: keyboardInset + 40 } : undefined}
+        style={keyboardInset ? { paddingBottom: keyboardInset + 140 } : undefined}
       >
         <div className="flex items-center gap-3">
           <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-white p-1.5 sm:h-16 sm:w-16">
@@ -479,7 +479,7 @@ export default function PurchaseForm({
       <div
         ref={formRef}
         className="mx-auto max-w-md px-4 py-6 sm:py-8"
-        style={keyboardInset ? { paddingBottom: keyboardInset + 40 } : undefined}
+        style={keyboardInset ? { paddingBottom: keyboardInset + 140 } : undefined}
       >
         {showAfaForm && (
           <>

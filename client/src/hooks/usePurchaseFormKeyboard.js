@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * Keeps purchase-form fields visible above the mobile soft keyboard.
- * Uses visualViewport inset + delayed scrollIntoView (iOS-friendly).
+ * Keeps purchase-form fields and the submit button comfortably visible
+ * above the mobile soft keyboard + iOS autofill bar.
  */
 export function usePurchaseFormKeyboard() {
   const formRef = useRef(null);
@@ -38,18 +38,24 @@ export function usePurchaseFormKeyboard() {
     if (!el) return;
 
     const scroll = () => {
-      // Keep the focused field in the visible area above the keyboard.
-      el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-      // Also nudge the form container if present (helps Android Chrome).
-      formRef.current?.scrollIntoView?.({ block: 'nearest' });
+      const target = el.closest('[data-phone-field]') || el;
+      const navHeight = parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue('--app-nav-height')
+      ) || 68;
+      const rect = target.getBoundingClientRect();
+      const desiredTop = navHeight + 16;
+      const delta = rect.top - desiredTop;
+
+      if (Math.abs(delta) > 8) {
+        window.scrollBy({ top: delta, behavior: 'smooth' });
+      }
     };
 
-    // Soft keyboards open after focus; retry so the field stays on-screen.
+    // Soft keyboards open after focus; retry so the field + Buy button stay above it.
     requestAnimationFrame(() => {
       scroll();
-      window.setTimeout(scroll, 150);
-      window.setTimeout(scroll, 350);
-      window.setTimeout(scroll, 550);
+      window.setTimeout(scroll, 180);
+      window.setTimeout(scroll, 380);
     });
   };
 
