@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
-import { Menu, X, Zap } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import api from '../../api/client';
 import { SITE_NAME, RESELLER_URL } from '../../constants/brand';
@@ -59,12 +59,10 @@ export default function Navbar() {
   return (
     <div
       ref={navRef}
-      className={`fixed top-0 left-0 right-0 z-50 w-full border-b border-gray-200 bg-white/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur-xl transition-shadow ${
-        scrolled ? 'shadow-sm' : ''
-      }`}
+      className="fixed top-0 left-0 right-0 z-50 w-full pt-[env(safe-area-inset-top,0px)]"
     >
       {showAnnouncement && (
-        <p className="bg-blue-600 px-4 py-1.5 text-center text-xs font-medium text-white">
+        <p className="bg-gradient-to-r from-red-600 via-rose-600 to-red-600 px-4 py-1.5 text-center text-xs font-medium text-white">
           {safeAnnouncementLink ? (
             <a href={safeAnnouncementLink} className="hover:underline" rel="noopener noreferrer">
               {announcementText}
@@ -75,28 +73,31 @@ export default function Navbar() {
         </p>
       )}
 
-      <header>
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2.5 sm:px-6">
-          <Link to="/" className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm">
-              <Zap className="h-4 w-4" />
-            </span>
-            <span className="text-sm font-bold tracking-tight text-blue-700 sm:text-base">
+      <header
+        className={`relative border-b border-white/60 bg-white/70 backdrop-blur-2xl transition-all duration-300 ${
+          scrolled
+            ? 'shadow-[0_12px_32px_-8px_rgba(15,23,42,0.18),inset_0_1px_0_rgba(255,255,255,0.95)]'
+            : 'shadow-[0_8px_24px_-10px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)]'
+        }`}
+      >
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+          <Link to="/" className="group flex items-center">
+            <span className="text-base font-extrabold tracking-tight text-gray-900 transition-colors group-hover:text-red-600 sm:text-lg">
               {SITE_NAME}
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-1 md:flex">
+          <nav className="hidden items-center gap-1.5 md:flex">
             {navLinks.map(({ to, label }) => (
               <NavLink
                 key={to}
                 to={to}
                 end={to === '/'}
                 className={({ isActive }) =>
-                  `rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+                  `rounded-xl px-3.5 py-2 text-sm font-semibold transition-all duration-200 ${
                     isActive
-                      ? 'bg-blue-50 text-blue-700'
-                      : 'text-blue-700/80 hover:bg-blue-50/60 hover:text-blue-700'
+                      ? 'bg-red-50/90 text-red-600 shadow-[0_2px_8px_-2px_rgba(220,38,38,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] ring-1 ring-red-200/70'
+                      : 'text-gray-700 hover:-translate-y-px hover:bg-white/80 hover:text-red-600 hover:shadow-sm'
                   }`
                 }
               >
@@ -107,7 +108,7 @@ export default function Navbar() {
               href={RESELLER_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="ml-2 rounded-lg border border-blue-100 bg-white px-3.5 py-2 text-sm font-semibold text-blue-700 shadow-sm transition-colors hover:bg-blue-50"
+              className="ml-2 rounded-xl border border-white/80 bg-white/80 px-4 py-2 text-sm font-semibold text-gray-900 shadow-[0_4px_12px_-3px_rgba(15,23,42,0.16),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-red-500/20 backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-red-600 hover:shadow-[0_8px_18px_-4px_rgba(220,38,38,0.25)]"
             >
               Become a Reseller
             </a>
@@ -115,7 +116,7 @@ export default function Navbar() {
 
           <button
             type="button"
-            className="rounded-lg border border-gray-200 p-2 text-gray-700 shadow-sm transition-colors hover:bg-gray-50 md:hidden"
+            className="rounded-xl border border-white/80 bg-white/75 p-2 text-gray-800 shadow-[0_4px_10px_-3px_rgba(15,23,42,0.15),inset_0_1px_0_rgba(255,255,255,0.95)] ring-1 ring-gray-200/70 backdrop-blur transition-all hover:bg-white hover:text-red-600 md:hidden"
             onClick={() => setOpen(!open)}
             aria-label="Menu"
           >
@@ -124,7 +125,7 @@ export default function Navbar() {
         </div>
 
         {open && (
-          <div className="border-t border-gray-100 px-4 pb-4 pt-2 md:hidden">
+          <div className="border-t border-white/60 bg-white/85 px-4 pb-4 pt-2 backdrop-blur-2xl md:hidden">
             {navLinks.map(({ to, label }) => (
               <NavLink
                 key={to}
@@ -132,8 +133,10 @@ export default function Navbar() {
                 end={to === '/'}
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
-                  `block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                    isActive ? 'bg-blue-50 text-blue-700' : 'text-gray-700 hover:bg-gray-50'
+                  `block rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                    isActive
+                      ? 'bg-red-50/90 text-red-600 ring-1 ring-red-200/70'
+                      : 'text-gray-700 hover:bg-white/80 hover:text-red-600'
                   }`
                 }
               >
@@ -145,12 +148,17 @@ export default function Navbar() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setOpen(false)}
-              className="mt-2 block rounded-lg bg-blue-600 px-3 py-2.5 text-center text-sm font-semibold text-white"
+              className="mt-2 block rounded-xl bg-gradient-to-r from-red-600 to-rose-600 px-3.5 py-2.5 text-center text-sm font-semibold text-white shadow-md shadow-red-600/20"
             >
               Become a Reseller
             </a>
           </div>
         )}
+
+        <div
+          aria-hidden="true"
+          className="h-[1.5px] w-full bg-gradient-to-r from-red-500/15 via-red-600 to-red-500/15"
+        />
       </header>
     </div>
   );
