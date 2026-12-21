@@ -59,8 +59,8 @@ export default function Navbar() {
   return (
     <div
       ref={navRef}
-      className={`fixed top-0 left-0 right-0 z-50 w-full border-b bg-white/85 pt-[env(safe-area-inset-top,0px)] backdrop-blur-xl transition-shadow ${
-        scrolled ? 'border-gray-200 shadow-sm' : 'border-transparent'
+      className={`fixed top-0 left-0 right-0 z-50 w-full border-b border-gray-200 bg-white/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur-xl transition-shadow ${
+        scrolled ? 'shadow-sm' : ''
       }`}
     >
       {showAnnouncement && (
@@ -76,40 +76,38 @@ export default function Navbar() {
       )}
 
       <header>
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2.5 sm:px-6">
           <Link to="/" className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm">
               <Zap className="h-4 w-4" />
             </span>
-            <span className="text-sm font-bold tracking-tight text-gray-900 sm:text-base">
+            <span className="text-sm font-bold tracking-tight text-blue-700 sm:text-base">
               {SITE_NAME}
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-1 lg:flex">
-            <div className="flex items-center gap-0.5 rounded-full bg-gray-100 p-1">
-              {navLinks.map(({ to, label }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  end={to === '/'}
-                  className={({ isActive }) =>
-                    `rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                      isActive
-                        ? 'bg-white text-gray-900 shadow-sm'
-                        : 'text-gray-600 hover:text-gray-900'
-                    }`
-                  }
-                >
-                  {label}
-                </NavLink>
-              ))}
-            </div>
+          <nav className="hidden items-center gap-1 md:flex">
+            {navLinks.map(({ to, label }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === '/'}
+                className={({ isActive }) =>
+                  `rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+                    isActive
+                      ? 'bg-blue-50 text-blue-700'
+                      : 'text-blue-700/80 hover:bg-blue-50/60 hover:text-blue-700'
+                  }`
+                }
+              >
+                {label}
+              </NavLink>
+            ))}
             <a
               href={RESELLER_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="ml-3 rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
+              className="ml-2 rounded-lg border border-blue-100 bg-white px-3.5 py-2 text-sm font-semibold text-blue-700 shadow-sm transition-colors hover:bg-blue-50"
             >
               Become a Reseller
             </a>
@@ -117,7 +115,7 @@ export default function Navbar() {
 
           <button
             type="button"
-            className="rounded-lg p-2 text-gray-700 transition-colors hover:bg-gray-100 lg:hidden"
+            className="rounded-lg border border-gray-200 p-2 text-gray-700 shadow-sm transition-colors hover:bg-gray-50 md:hidden"
             onClick={() => setOpen(!open)}
             aria-label="Menu"
           >
@@ -126,7 +124,7 @@ export default function Navbar() {
         </div>
 
         {open && (
-          <div className="border-t border-gray-100 px-4 pb-4 pt-2 lg:hidden">
+          <div className="border-t border-gray-100 px-4 pb-4 pt-2 md:hidden">
             {navLinks.map(({ to, label }) => (
               <NavLink
                 key={to}
