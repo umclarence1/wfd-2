@@ -90,10 +90,10 @@
     @apply border-emerald-600 bg-emerald-600 !text-white shadow-sm hover:-translate-y-0.5 hover:border-emerald-700 hover:bg-emerald-700 hover:!text-white hover:shadow-md focus:!text-white active:translate-y-0;
   }
   .pkg-box {
-    @apply flex h-9 items-center justify-center rounded border border-gray-300 bg-white px-1 text-[11px] font-semibold text-gray-800 transition-all duration-150 sm:h-10 sm:text-xs;
+    @apply flex h-10 items-center justify-center rounded-xl border border-white/80 bg-white/65 px-2 text-xs font-bold text-gray-800 shadow-[0_4px_14px_-4px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.95)] ring-1 ring-gray-200/70 backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/90 hover:shadow-[0_10px_22px_-6px_rgba(15,23,42,0.2)] active:translate-y-0 sm:h-11 sm:text-sm;
   }
   .pkg-box-active {
-    @apply border-[#FFCB05] bg-[#FFCB05] !text-gray-900 shadow-none;
+    @apply border-[#FFCB05] bg-[#FFCB05] !text-gray-900 shadow-[0_8px_20px_-6px_rgba(255,203,5,0.55),inset_0_1px_0_rgba(255,255,255,0.6)] ring-0;
   }
   .section-title {
     @apply text-3xl font-bold tracking-tight text-gray-900 md:text-4xl;

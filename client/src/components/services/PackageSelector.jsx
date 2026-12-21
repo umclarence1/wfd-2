@@ -56,7 +56,7 @@ export default function PackageSelector({
   const brand = getNetworkBrandColors(category);
 
   return (
-    <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+    <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
       {available.map((pkg) => {
         const label = pkg.dataAmount || pkg.name.replace(category, '').trim() || pkg.name;
         const isActive = selected?._id === pkg._id;
